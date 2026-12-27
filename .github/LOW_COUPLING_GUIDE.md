@@ -22,7 +22,8 @@ A loosely coupled component depends on collaborators through narrow,
 well-defined contracts:
 
 - "This parser accepts text and returns structured data."
-- "This service depends on a cache interface, not a cache implementation."
+- "This orchestrator helper depends on a step catalog interface, not a concrete
+  command."
 - "This document links to related guides instead of duplicating them."
 
 When a component needs deep knowledge of several unrelated modules, coupling is
@@ -108,7 +109,7 @@ code models make safer edits with less guesswork.
 | Service | Accept collaborators through interfaces or narrow adapters |
 | Persistence adapter | Hide storage-specific details behind a focused contract |
 | Transport adapter | Translate protocol details at the boundary |
-| UI/view module | Consume prepared data instead of reaching into many services |
+| CLI/view module | Consume prepared data instead of reaching into many services |
 | Entry point | Own composition and wiring so leaf modules stay independent |
 | Documentation file | Link to adjacent guides instead of copying shared content |
 

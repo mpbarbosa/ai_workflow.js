@@ -2,8 +2,8 @@
 
 High cohesion is a core design rule for `ai-workflow`.
 
-This repository spans CLI commands, orchestrator flows, reusable library
-modules, workflow steps, and contributor-facing documentation. Keeping each
+This repository spans CLI commands, workflow orchestration, reusable libraries,
+step implementations, and contributor-facing documentation. Keeping each
 component focused on one primary responsibility makes changes safer for both
 human contributors and LLM-assisted edits.
 
@@ -20,12 +20,12 @@ support the same purpose.
 
 A cohesive component is easy to describe in one sentence:
 
-- "This module parses workflow logs."
+- "This module builds workflow execution plans."
+- "This command renders resume status in the CLI."
 - "This document defines review criteria."
-- "This function normalizes repository paths."
 
-If the best description needs repeated "and", the responsibility is probably too
-broad.
+If the best description needs repeated "and", the responsibility is probably
+too broad.
 
 ## Why It Matters
 
@@ -67,8 +67,9 @@ operate on the system more safely.
 
 1. A file should center on one primary concern.
 2. A function should do one job and expose one clear reason to change.
-3. Parsing, validation, orchestration, persistence, formatting, UI, and domain
-   logic should not be mixed unless a file exists specifically to compose them.
+3. CLI rendering, orchestration, step execution, persistence, formatting, and
+   domain logic should not be mixed unless a file exists specifically to compose
+   them.
 4. Utility modules must not become dumping grounds for unrelated helpers.
 5. Shared abstractions should be introduced only when responsibilities are
    genuinely shared, not just similar by name.
@@ -88,8 +89,7 @@ operate on the system more safely.
 
 ## Warning Signs
 
-- One file edits config, performs I/O, formats output, and contains business
-  rules.
+- One file reads config, shells out, formats output, and contains business rules.
 - A function both decides policy and performs several different side effects.
 - `utils`, `helpers`, or `manager` modules accumulate unrelated responsibilities.
 - A document mixes tutorial, reference, architecture, troubleshooting, and
@@ -102,11 +102,11 @@ operate on the system more safely.
 
 | Component type | Cohesive responsibility |
 | --- | --- |
-| Domain module | Business rules and invariants for one area |
+| Domain module | Business rules and invariants for one workflow area |
 | Parser/transformer | Convert one input shape into one output shape |
 | Persistence adapter | Read/write through one storage boundary |
 | Transport adapter | Talk to one external protocol or service |
-| UI/view module | Render or coordinate one user-facing area |
+| CLI/view module | Render or coordinate one user-facing area |
 | Entry point | Compose focused modules without owning all their logic |
 | Documentation file | Explain one concept, workflow, or reference area |
 
@@ -126,8 +126,8 @@ job.
 
 1. Make inputs and outputs reflect one responsibility.
 2. Separate policy decisions from transport or persistence details.
-3. Avoid methods that fetch data, transform it, format it, and publish it in one
-   pass.
+3. Avoid methods that load config, run commands, transform data, and publish
+   output in one pass.
 4. Split behavior when callers need unrelated subsets of the API.
 5. Prefer boundaries that let both humans and tools understand the purpose of a
    component from nearby context.

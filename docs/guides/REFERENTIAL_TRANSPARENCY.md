@@ -3,7 +3,9 @@
 **Applies to:** ai_workflow.js v2.0.0+
 **Architecture:** Pure Functions + Impure Wrappers
 
-> **Note:** The canonical reference is [`.github/REFERENTIAL_TRANSPARENCY.md`](../../.github/REFERENTIAL_TRANSPARENCY.md). This guide provides a project-specific summary and practical examples.
+> **Note:** This is the authoritative reference. The `.github/` copy points here
+> so workflow reviews and Copilot-oriented guidance can discover the rule in the
+> expected location.
 
 ---
 
