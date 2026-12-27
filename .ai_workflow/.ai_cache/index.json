@@ -2,8 +2,8 @@
   "version": "1.0.0",
   "created": "2026-02-20T21:00:57.000Z",
   "createdEpoch": 1771621257,
-  "lastCleanup": "2026-04-04T14:29:59.000Z",
-  "lastCleanupEpoch": 1775312999,
+  "lastCleanup": "2026-04-06T22:58:42.000Z",
+  "lastCleanupEpoch": 1775516322,
   "entries": [
     {
       "cacheKey": "5324f4b5dffa296ff153ac54f91f09ed2a29e7711366f3ee18df4947a01244a0",
@@ -9255,6 +9255,132 @@
       "cacheKey": "dbac0b47f2f8c305371f8ad24d753c0e7495bdc977e649ae3b1127f3f3ca251a",
       "created": "2026-04-04T14:44:08.000Z",
       "lastAccessed": "2026-04-04T14:44:08.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "968e57e731fe1535efebfac8d19fb31773707c73fe8bd0589cefb20b0e00bfe9",
+      "created": "2026-04-05T17:47:48.000Z",
+      "lastAccessed": "2026-04-05T17:47:48.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "720c23b7be72367c3f202535497cbc14c8c25d766d6a2d863dce84bd380cc182",
+      "created": "2026-04-05T17:49:38.000Z",
+      "lastAccessed": "2026-04-05T17:49:38.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "2a2a848ca4c01b15bbf7eee25da827d418601586aee9d8a52d7c860e22ca244d",
+      "created": "2026-04-05T17:49:51.000Z",
+      "lastAccessed": "2026-04-05T17:49:51.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "15b109350738a027e595ae52b6a56a1b78436216c740104b047ccafde499ce11",
+      "created": "2026-04-05T19:17:36.000Z",
+      "lastAccessed": "2026-04-05T19:17:36.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "5c6a7f6252d618df434570bc405dff1d94ea24a0adea52ec1acb0a6b4b1bd61c",
+      "created": "2026-04-05T19:18:12.000Z",
+      "lastAccessed": "2026-04-05T19:18:12.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "49e1d9cbbd7b2069cfc16422221a1a6b9808f7ce0bd195d9d526081567608594",
+      "created": "2026-04-05T19:18:25.000Z",
+      "lastAccessed": "2026-04-05T19:18:25.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "82c646879dba89abf443018ae0f506fd87359a3b142026927f35e85f80c18ca1",
+      "created": "2026-04-06T03:21:52.000Z",
+      "lastAccessed": "2026-04-06T03:21:52.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "c11510434f6af7c05d002a51d59fd9d65bae43d353615ba5a76d12e6f7561057",
+      "created": "2026-04-06T03:22:36.000Z",
+      "lastAccessed": "2026-04-06T03:22:36.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "b1cf8c4397a47c8415dc5d4f99318e971b818c54a4e2c290126237b1a4247724",
+      "created": "2026-04-06T03:22:52.000Z",
+      "lastAccessed": "2026-04-06T03:22:52.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "d122e8e12233c8478f9bc22ac327c691f85825f0e3283cec94290efe0ede1999",
+      "created": "2026-04-06T22:59:35.000Z",
+      "lastAccessed": "2026-04-06T22:59:35.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "e907c943b6e1befcd12540d2cbcbf32ac51aa09508107f5c9436b62abe22d624",
+      "created": "2026-04-06T23:00:21.000Z",
+      "lastAccessed": "2026-04-06T23:00:21.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "d95e0085368a9e3d89ee70543852b322ec5c8ad752ed3d37d34de1efc1f71a11",
+      "created": "2026-04-06T23:00:35.000Z",
+      "lastAccessed": "2026-04-06T23:00:35.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "d2bfbac44da6b4365aa69e43a70db035d6ef936f79e78c5b24ab80308a041495",
+      "created": "2026-04-06T23:50:01.000Z",
+      "lastAccessed": "2026-04-06T23:50:01.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "fcf6e1e877f7d65e9161dd641ce7714706e2ba499c60327812f46dcd93975b9b",
+      "created": "2026-04-06T23:50:54.000Z",
+      "lastAccessed": "2026-04-06T23:50:54.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "52ae3a21860bd8e36a349dad0c52075297500f792eb354626dccae11316d0ed9",
+      "created": "2026-04-06T23:51:10.000Z",
+      "lastAccessed": "2026-04-06T23:51:10.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "2165f07d3f3595eb6f9b7d04ce4435474d6afc6f4f776fece63d53b8ef545351",
+      "created": "2026-04-07T00:28:17.000Z",
+      "lastAccessed": "2026-04-07T00:28:17.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "6bbd193ce360d6f4d6d9621b9f334ee20998f43ae414ddaa4c7217082a1839ef",
+      "created": "2026-04-07T00:29:09.000Z",
+      "lastAccessed": "2026-04-07T00:29:09.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "20b2616d90c74ee58aad580ff5f53dcf66835ec3fccceb7eff57198da3ffa835",
+      "created": "2026-04-07T00:29:22.000Z",
+      "lastAccessed": "2026-04-07T00:29:22.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "6a8cf1cf827f49d09e6fe03c903b68bd5e6317402e376ceaf8d7fb7408344a2a",
+      "created": "2026-04-07T01:23:35.000Z",
+      "lastAccessed": "2026-04-07T01:23:35.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "f732a1d40b1e5fbe52b9be228468382bb3f637651147425cc7cbfbbf63742dd8",
+      "created": "2026-04-07T01:24:26.000Z",
+      "lastAccessed": "2026-04-07T01:24:26.000Z",
+      "accessCount": 1
+    },
+    {
+      "cacheKey": "b3493511e31da5b159497a6aa3c657ff21f5aaa35387a405b3ac7308a0f56bc8",
+      "created": "2026-04-07T01:24:39.000Z",
+      "lastAccessed": "2026-04-07T01:24:39.000Z",
       "accessCount": 1
     }
   ]

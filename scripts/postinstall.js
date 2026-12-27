@@ -10,9 +10,13 @@
  *
  *  2. vscode-jsonrpc — no exports map; @github/copilot-sdk imports "vscode-jsonrpc/node" (no .js).
  *     We add a minimal exports map so the extensionless subpath resolves to node.js.
+ *
+ *  3. olinda_utils.js — installed from GitHub source with no pre-built dist/.
+ *     Runs `npm run build && npm run build:esm` inside the package to produce dist/esm/index.js.
  */
 
-import { readFileSync, writeFileSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync } from 'fs';
+import { execSync } from 'child_process';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -60,6 +64,22 @@ export function patchAll(nodeModulesPath = join(__dirname, '..', 'node_modules')
         console.log(
           'postinstall: patched olinda_shell_interface.js exports map (dist/esm → dist/src)'
         );
+      }
+    }
+  }
+
+  // --- Patch 3: olinda_utils.js — build from source if dist/ is missing ---
+  {
+    const pkgDir = join(nodeModulesPath, 'olinda_utils.js');
+    const esmEntry = join(pkgDir, 'dist', 'esm', 'index.js');
+    if (existsSync(pkgDir) && !existsSync(esmEntry)) {
+      try {
+        console.log('postinstall: building olinda_utils.js (dist/ missing)...');
+        execSync('npm run build && npm run build:esm', { cwd: pkgDir, stdio: 'inherit' });
+        console.log('postinstall: olinda_utils.js build complete');
+      } catch (err) {
+        console.error('postinstall: failed to build olinda_utils.js:', err.message);
+        process.exitCode = 1;
       }
     }
   }
