@@ -12,7 +12,7 @@
  * @version 2.0.0
  */
 
-import logger from '../core/logger.js';
+import { logger } from '../core/logger.js';
 
 // ============================================================================
 // CONSTANTS

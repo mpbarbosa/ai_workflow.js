@@ -17,6 +17,8 @@ import {
   buildStructuredPrompt,
   injectProjectContext,
   buildYamlStepPrompt,
+  buildAlternativesDirective,
+  parseAlternatives,
   AI_HELPERS_PATH,
 } from '../lib/ai_prompt_builder.js';
 import yaml from 'js-yaml';
@@ -434,6 +436,7 @@ export class Step3ScriptAnalyzer {
 
       // Phase AI: AI-powered script reference analysis
       const aiAvailable = await this.aiHelper.initialize();
+      let aiResult = null;
       if (aiAvailable) {
         await this.aiCache.init();
         let prompt;
@@ -487,8 +490,11 @@ export class Step3ScriptAnalyzer {
           ...allDocFiles.map(({ path: p, content }) => `${p}:${content}`),
           ...scripts.map((s) => `script:${s}`),
         ];
-        const aiResult = await this.aiCache.withFileChangeGuard('step_03', fileHashEntries, () =>
-          this.aiHelper.executeRequest(prompt, { persona: 'devops_engineer' })
+        aiResult = await this.aiCache.withFileChangeGuard('step_03', fileHashEntries, () =>
+          this.aiHelper.executeRequest(
+            options.alternativesEnabled ? prompt + '\n\n' + buildAlternativesDirective() : prompt,
+            { persona: 'devops_engineer' }
+          )
         );
         const aiContent = aiResult?.content ?? '';
         if (aiContent) {
@@ -508,6 +514,9 @@ export class Step3ScriptAnalyzer {
       return {
         success: true,
         ...results,
+        ...(options.alternativesEnabled && aiResult?.content
+          ? { alternatives: parseAlternatives(aiResult.content), selectedAlternative: null }
+          : {}),
       };
     } catch (error) {
       logger.error(`Step 3 failed: ${error.message}`);

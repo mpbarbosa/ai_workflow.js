@@ -204,6 +204,11 @@ export async function resumeCommand(checkpointId, options) {
       workflowDir,
       projectRoot: options.projectRoot || process.cwd(),
       resumeFromCheckpoint: checkpointId,
+      verbose: !!options.verbose,
+      // TUI always enables streaming so the stream panel receives token deltas.
+      streamingEnabled: !!(options.verbose || options.tui),
+      // Phase 14.3 — Alternative Approaches: CLI flag overrides workflow.ai.alternatives config
+      alternativesEnabled: options.alternatives || false,
     });
 
     // ── TUI mode ────────────────────────────────────────────────────────────

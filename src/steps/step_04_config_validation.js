@@ -19,8 +19,11 @@ import {
   buildStructuredPrompt,
   injectProjectContext,
   buildYamlStepPrompt,
+  buildAlternativesDirective,
+  parseAlternatives,
   AI_HELPERS_PATH,
 } from '../lib/ai_prompt_builder.js';
+import { ScriptGenerator } from '../lib/ai_script_generator.js';
 import yaml from 'js-yaml';
 
 // ============================================================================
@@ -601,6 +604,8 @@ export class Step4ConfigAnalyzer {
       // Phase AI: AI-powered configuration analysis
       const aiAvailable = await this.aiHelper.initialize();
       const totalIssues = syntaxErrors.length + securityFindings.length;
+      let aiResult = null;
+      let fixScriptPath = null;
       if (aiAvailable) {
         await this.aiCache.init();
 
@@ -668,14 +673,32 @@ ${filesContentBlock}`;
         // config formats (JSON/YAML/TOML), CI/CD, Docker, IaC, and environment configuration.
         // 'security_expert' only covers one of the five validation categories (Security Analysis)
         // and creates a misleading mismatch with the actual broad-scope prompt content.
-        const aiResult = await this.aiCache.withFileChangeGuard('step_04', fileHashEntries, () =>
-          this.aiHelper.executeRequest(prompt, {
-            persona: 'devops_engineer',
-            model: 'claude-haiku-4.5',
-            timeout: 120000,
-          })
+        aiResult = await this.aiCache.withFileChangeGuard('step_04', fileHashEntries, () =>
+          this.aiHelper.executeRequest(
+            options.alternativesEnabled ? prompt + '\n\n' + buildAlternativesDirective() : prompt,
+            {
+              persona: 'devops_engineer',
+              model: 'claude-haiku-4.5',
+              timeout: 120000,
+            }
+          )
         );
         const aiContent = aiResult?.content ?? '';
+
+        // Phase 14.4 — generate fix scripts from AI remediation output
+        if (aiContent) {
+          try {
+            const gen = new ScriptGenerator({
+              workflowDir: options.workflowDir || '.ai_workflow',
+              projectRoot,
+              dryRun: options.dryRun || false,
+            });
+            const genResult = await gen.generateAndSave('step_04', aiContent);
+            fixScriptPath = genResult.scriptPath;
+          } catch {
+            /* non-fatal */
+          }
+        }
 
         // Validate response quality: AI must mention at least MIN_FILE_MENTION_RATIO of files
         const quality = validateAiResponseQuality(aiContent, relPaths);
@@ -730,6 +753,10 @@ ${filesContentBlock}`;
       return {
         success: true,
         ...results,
+        ...(fixScriptPath ? { fixScriptPath } : {}),
+        ...(options.alternativesEnabled && aiResult?.content
+          ? { alternatives: parseAlternatives(aiResult.content), selectedAlternative: null }
+          : {}),
       };
     } catch (error) {
       logger.error(`Step 4 failed: ${error.message}`);

@@ -23,6 +23,7 @@ import {
   AI_PROJECT_KINDS_PATH,
   buildYamlStepPrompt,
   buildProjectKindPrompt,
+  buildAlternativesDirective,
 } from '../lib/ai_prompt_builder.js';
 import yaml from 'js-yaml';
 import { Step10PartitionCache } from '../lib/step10_partition_cache.js';
@@ -917,6 +918,11 @@ export class Step10CodeQualityAnalyzer {
                   },
                   fileContents: sliceContents,
                 });
+              }
+
+              // Phase 14.3 — append alternatives directive when requested
+              if (options?.alternativesEnabled && prompt) {
+                prompt = prompt + '\n\n' + buildAlternativesDirective();
               }
 
               const fileHashEntries = Object.entries(sliceContents).map(([k, v]) => `${k}:${v}`);

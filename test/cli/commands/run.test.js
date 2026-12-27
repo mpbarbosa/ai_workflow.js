@@ -140,6 +140,33 @@ describe('CLI Run Command - Pure Functions', () => {
 
       expect(result.workflowDir).toBe('/tmp/workflow_artifacts');
     });
+
+    test('should default verbose and streamingEnabled to false', () => {
+      const result = createOrchestratorOptions({});
+
+      expect(result.verbose).toBe(false);
+      expect(result.streamingEnabled).toBe(false);
+    });
+
+    test('should enable streaming when verbose is true', () => {
+      const result = createOrchestratorOptions({ verbose: true });
+
+      expect(result.verbose).toBe(true);
+      expect(result.streamingEnabled).toBe(true);
+    });
+
+    test('should enable streaming when tui is true', () => {
+      const result = createOrchestratorOptions({ tui: true });
+
+      expect(result.streamingEnabled).toBe(true);
+    });
+
+    test('should enable streaming when both verbose and tui are true', () => {
+      const result = createOrchestratorOptions({ verbose: true, tui: true });
+
+      expect(result.verbose).toBe(true);
+      expect(result.streamingEnabled).toBe(true);
+    });
   });
 
   describe('formatWorkflowResult', () => {

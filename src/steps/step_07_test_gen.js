@@ -13,7 +13,8 @@ import { Backlog } from '../lib/backlog.js';
 import { TechStackDetector } from '../lib/tech_stack.js';
 import { AiHelper } from '../lib/ai_helpers.js';
 import { AiCache } from '../lib/ai_cache.js';
-import { AI_HELPERS_PATH, AI_PROJECT_KINDS_PATH, buildYamlStepPrompt, buildProjectKindPrompt } from '../lib/ai_prompt_builder.js';
+import { AI_HELPERS_PATH, AI_PROJECT_KINDS_PATH, buildYamlStepPrompt, buildProjectKindPrompt, buildAlternativesDirective, parseAlternatives } from '../lib/ai_prompt_builder.js';
+import { ScriptGenerator } from '../lib/ai_script_generator.js';
 import yaml from 'js-yaml';
 import path from 'path';
 
@@ -552,6 +553,7 @@ export class Step7TestGenerator {
 
       // Phase 7: AI-powered test generation (optional, non-fatal)
       const generatedFiles = [];
+      let stratResult = null;
       if (untestedFiles.length > 0) {
         try {
           const aiAvailable = await this.aiHelper.initialize();
@@ -584,11 +586,13 @@ export class Step7TestGenerator {
                 modified_count: options?.modifiedFiles?.length ?? 0,
               });
               if (strategyPrompt) {
+                const altSuffix =
+                  options?.alternativesEnabled ? '\n\n' + buildAlternativesDirective() : '';
                 const stratPromptWithRole = roleOverride
-                  ? `[Project-Kind Role: ${roleOverride}]\n\n${strategyPrompt}`
-                  : strategyPrompt;
+                  ? `[Project-Kind Role: ${roleOverride}]\n\n${strategyPrompt}${altSuffix}`
+                  : strategyPrompt + altSuffix;
                 const stratHashEntries = [...untestedFiles, ...testFiles].map((f) => `file:${f}`);
-                const stratResult = await this.aiCache.withFileChangeGuard(
+                stratResult = await this.aiCache.withFileChangeGuard(
                   'step_07_strategy',
                   stratHashEntries,
                   () =>
@@ -598,6 +602,17 @@ export class Step7TestGenerator {
                 if (stratContent) {
                   const stratReport = `${report}\n\n---\n\n## Test Strategy\n\n${stratContent}`;
                   await this.backlog.saveStepSummary(7, 'Test Generation', stratReport);
+                  // Phase 14.4 — generate fix scripts from strategy recommendations
+                  try {
+                    const gen = new ScriptGenerator({
+                      workflowDir: options?.workflowDir || '.ai_workflow',
+                      projectRoot,
+                      dryRun: options?.dryRun || false,
+                    });
+                    await gen.generateAndSave('step_07', stratContent);
+                  } catch {
+                    /* non-fatal */
+                  }
                 }
               }
             } catch { /* non-fatal */ }
@@ -631,6 +646,9 @@ export class Step7TestGenerator {
         success: true,
         ...results,
         generatedFiles,
+        ...(options?.alternativesEnabled && stratResult?.content
+          ? { alternatives: parseAlternatives(stratResult.content), selectedAlternative: null }
+          : {}),
       };
     } catch (error) {
       logger.error(`Step 7 failed: ${error.message}`);

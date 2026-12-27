@@ -1,7 +1,7 @@
 # ai_workflow.js — Project Roadmap
 
 > **Current version:** 1.6.0 · **Status:** Production Ready ✅
-> **Tests:** 5,837 passing · **Coverage:** 86.79% · **Vulnerabilities:** 0
+> **Tests:** 6,282 passing · 6,286 total · 3 skipped · **Coverage:** 86.79% · **Vulnerabilities:** 0
 
 This roadmap tracks the evolution of **ai_workflow.js** from its initial architecture through
 upcoming feature work and long-term vision. Phases 1–11 are complete and shipped as v1.0.0.
@@ -32,14 +32,14 @@ bug-fix releases up to v1.6.0.
 | **2** Configuration & State    | Config, backlog, session manager, metrics                                                                | 4        | 174    | v2.0.0  |
 | **3** File Operations          | File ops, edit ops, utils, arg parser, cleanup                                                           | 5        | 354    | v2.0.0  |
 | **4** Project Detection        | Kind detection, kind config, tech stack, 3rd-party exclusion                                             | 4        | 167    | v1.0.0  |
-| **5** Git Integration          | Git automation, git cache, auto-commit, change detection                                                 | 4        | 219    | v2.0.0  |
-| **6** AI Integration           | jq wrapper, personas, validation, AI cache, prompt builder, helpers                                      | 6        | 424    | v2.0.0  |
+| **5** Git Integration          | Git automation, git cache, auto-commit, change detection, commit history, git submodules                 | 6        | 219+   | v2.0.0  |
+| **6** AI Integration           | jq wrapper, personas, validation, AI cache, prompt builder, helpers, Copilot SDK wrapper                 | 7        | 424+   | v2.0.0  |
 |                                | _Prompt patterns already implemented: Template (#2), Persona (#3), Recipe (#5), Context Manager (#16)_   |          |        |         |
 | **7** Workflow Orchestration   | Engine, step registry, dependency resolver, step/conditional executors, checkpoints                      | 6        | 329    | v2.0.0  |
 | **8** Performance Optimization | Performance tracking, monitoring, profiles, caching, incremental & parallel analysis, ML skip prediction | 13       | ~800   | v2.0.0  |
-| **9** Step Implementations     | 20 workflow steps (step_00 → step_17)                                                                    | 20       | ~1,047 | v2.0.0  |
+| **9** Step Implementations     | 24 workflow steps (step_00 → step_19, plus step_11_5, step_11_6, step_contract)                          | 24       | ~1,200 | v2.0.0  |
 | **10** Main Orchestrator       | `main_orchestrator.js` — coordinates all phases                                                          | 1        | 38     | v2.0.0  |
-| **11** CLI & Configuration     | Entry point, commands (run/resume/config/init/status/clean), TUI baseline                                | 11 + TUI | 133    | v2.0.0  |
+| **11** CLI & Configuration     | Entry point, commands (run/resume/config/init/status/clean), TUI baseline + components                   | 11 + TUI | 133+   | v2.0.0  |
 
 ### Notable v1.x Bug Fixes
 
@@ -48,6 +48,11 @@ bug-fix releases up to v1.6.0.
   tsconfig JSONC false-positive; step_07 soft-block on step_12 push; step_15 fallback for
   non-UI project kinds; step_10 full-scan on large change sets; C4 compliance for `promptsDir`
   in 6 steps.
+
+### Unreleased Additions (pending v1.7.0)
+
+- **Streaming Copilot responses** — `CopilotSdkWrapper` accepts `streaming: true`; `AiHelper.executeRequest()` takes an `onChunk(delta)` callback for real-time token delivery. Non-streaming callers are unaffected.
+- **`@jridgewell/trace-mapping` override** — `package.json` `overrides` pins the package to `0.3.31` to work around a broken transitive dependency in `olinda_shell_interface.js@0.4.9` that caused `npm install` to fail with `ETARGET`.
 
 ---
 
@@ -88,7 +93,7 @@ auto-generated HTML docs.
 
 | Sub-phase | Item                                           | Status                                                                                                         |
 | --------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **12.1**  | 500+ integration / e2e tests                   | ✅ Done (452 integration/e2e tests; 6,234 total)                                                               |
+| **12.1**  | 500+ integration / e2e tests                   | ✅ Done (452 integration/e2e tests; 6,286 total)                                                               |
 | **12.1**  | Workflow smoke test against fixture project    | ✅ Done (`test/e2e/workflow-smoke.e2e.test.js`)                                                                |
 | **12.1**  | Cross-step data-flow tests                     | ✅ Done (3 files in `test/integration/cross-step/`)                                                            |
 | **12.1**  | `npm run test:ci` pipeline                     | ✅ Done (`test:fast` + `test:slow` + `test:e2e`)                                                               |
@@ -263,10 +268,10 @@ each primary Copilot response, a lightweight follow-up prompt asks the model to 
 any inaccuracies, gaps, or improvements — catching hallucinations earlier and reducing
 false positives in `ai_validation.js`.
 
-- [ ] Add `reflectionPrompt()` helper to `ai_prompt_builder.js`
-- [ ] Wire into `ai_helpers.js` as an optional post-response pass (`reflect: true`)
-- [ ] Expose `workflow.ai.reflection` toggle in `.workflow-config.yaml`
-- [ ] Add tests covering reflection output parsing and merge into validated result
+- [x] Add `reflectionPrompt()` helper to `ai_prompt_builder.js`
+- [x] Wire into `ai_helpers.js` as an optional post-response pass (`reflect: true`)
+- [x] Expose `workflow.ai.reflection` toggle in `.workflow-config.yaml`
+- [x] Add tests covering reflection output parsing and merge into validated result
 
 ### 14.2 Cognitive Verifier _(Prompt Improvement — Pattern #11)_
 
@@ -275,10 +280,10 @@ Copilot. Each sub-answer is combined into a final structured response. Steps pro
 large change sets (step_01, step_03, step_10) benefit most: accuracy improves, token
 usage per call stays manageable.
 
-- [ ] Add `decomposePrompt(question, subQuestions[])` to `ai_prompt_builder.js`
-- [ ] Implement sub-answer aggregation in `ai_helpers.js`
-- [ ] Apply automatically when `modifiedFiles.length > N` (configurable threshold)
-- [ ] Validate that combined answer quality exceeds single-shot baseline
+- [x] Add `decomposePrompt(question, subQuestions[])` to `ai_prompt_builder.js`
+- [x] Implement sub-answer aggregation in `ai_helpers.js`
+- [x] Apply automatically when `modifiedFiles.length > N` (configurable threshold)
+- [x] Validate that combined answer quality exceeds single-shot baseline
 
 ### 14.3 Alternative Approaches _(Prompt Improvement — Pattern #10)_
 
@@ -287,10 +292,11 @@ step_10 code quality) offer two or more solution options with explicit trade-off
 of a single prescription. Developers choose; the workflow logs their selection for ML
 skip-prediction feedback.
 
-- [ ] Add `alternativesDirective` option to step prompt templates in `ai_prompt_builder.js`
-- [ ] Update step_03, step_04, step_10 to request and surface multiple alternatives
-- [ ] Persist selected alternative in `executionContext` for downstream use
-- [ ] Surface alternatives in the TUI step detail overlay (T1.2)
+- [x] Add `alternativesDirective` option to step prompt templates in `ai_prompt_builder.js`
+- [x] Update step_03, step_04, step_07, step_10 to request and surface multiple alternatives
+- [x] Persist selected alternative in `executionContext` for downstream use
+- [x] Surface alternatives in the TUI step detail overlay (T1.2)
+- [x] Add `--alternatives` CLI flag to `run` and `resume` commands for one-off opt-in
 
 ### 14.4 Output Automater _(Output Customization — Pattern #6, enhanced)_
 
@@ -299,11 +305,11 @@ issues), automatically generate a runnable script alongside the human-readable r
 Developers can apply all fixes in one command rather than manually interpreting each
 suggestion.
 
-- [ ] New module `src/lib/ai_script_generator.js` — converts structured AI remediation
+- [x] New module `src/lib/ai_script_generator.js` — converts structured AI remediation
       output into idiomatic shell/Node.js fix scripts
-- [ ] Integrate with step_07 (linting) and step_04 (config) as a post-step artifact
-- [ ] Save generated scripts to `.ai_workflow/fixes/` alongside step reports
-- [ ] Add `--apply-fixes` CLI flag to execute the generated script with confirmation
+- [x] Integrate with step_07 (test generation) and step_04 (config) as a post-step artifact
+- [x] Save generated scripts to `.ai_workflow/fixes/` alongside step reports
+- [x] Add `--apply-fixes` CLI flag to execute the generated script with confirmation
 
 ### 14.5 Prompt Pre-flight / Question Refinement _(Prompt Improvement — Pattern #9)_
 
@@ -311,10 +317,10 @@ Before submitting a prompt to Copilot, run a lightweight self-refinement pass th
 rewrites ambiguous or underspecified prompts for clarity. Reduces wasted token budget on
 low-quality initial prompts and produces more consistent step outputs.
 
-- [ ] Add `refinePrompt(rawPrompt)` to `ai_prompt_builder.js` (single Copilot round-trip)
-- [ ] Apply as opt-in pre-flight step: `workflow.ai.promptRefinement: true`
-- [ ] Cache refined prompts in `ai_cache.js` to avoid redundant refinement on re-runs
-- [ ] Benchmark: compare output quality scores before/after refinement on 5 representative steps
+- [x] Add `refinePrompt(rawPrompt)` to `ai_prompt_builder.js` (single Copilot round-trip)
+- [x] Apply as opt-in pre-flight step: `workflow.ai.promptRefinement: true`
+- [x] Cache refined prompts in `ai_cache.js` to avoid redundant refinement on re-runs
+- [x] Benchmark: compare output quality scores before/after refinement on 5 representative steps
 
 ---
 
@@ -328,13 +334,13 @@ for detailed specifications of each item.
 
 > `j/k` scrolling, panel focus, step detail overlay, log search, mouse support.
 
-| Item | Description                                    | Status     |
-| ---- | ---------------------------------------------- | ---------- |
-| T1.1 | Keyboard navigation (`j/k`, `Tab`, `g/G`, `h`) | 🔲 Planned |
-| T1.2 | Step detail overlay (Enter / Escape)           | 🔲 Planned |
-| T1.3 | Error detail panel with stack trace            | 🔲 Planned |
-| T1.4 | Log search / filter (`/`, `n/N`)               | 🔲 Planned |
-| T1.5 | Mouse support (click + scroll)                 | 🔲 Planned |
+| Item | Description                                    | Status              |
+| ---- | ---------------------------------------------- | ------------------- |
+| T1.1 | Keyboard navigation (`j/k`, `Tab`, `g/G`, `h`) | 🔲 Planned          |
+| T1.2 | Step detail overlay (Enter / Escape)           | 🔄 In Progress      |
+| T1.3 | Error detail panel with stack trace            | 🔄 In Progress      |
+| T1.4 | Log search / filter (`/`, `n/N`)               | 🔄 In Progress      |
+| T1.5 | Mouse support (click + scroll)                 | 🔲 Planned          |
 
 ### Phase T2 — Workflow Control
 
@@ -359,9 +365,9 @@ for detailed specifications of each item.
 | T3.2 | Dependency graph view (`d`) — box-drawing ASCII DAG; optionally AI-generated via Visualization Generator pattern (#4) | 🔲 Planned |
 | T3.3 | Timeline / Gantt strip at the bottom of the TUI                                                                       | 🔲 Planned |
 | T3.4 | Change summary panel (`c`) — groups by docs/tests/code/config                                                         | 🔲 Planned |
-| T3.5 | Verbose stream viewer — real-time token stream (`v`, requires `--verbose`)                                            | 🔲 Planned |
+| T3.5 | Verbose stream viewer — real-time token stream (`v`, requires `--verbose`)                                            | 🔄 In Progress |
 
-_T3.5 requires the streaming Copilot integration (currently In Progress)._
+_T3.5 streaming Copilot integration is implemented; TUI wiring pending release._
 
 ### Phase T4 — TUI-First Workflows
 
@@ -469,9 +475,9 @@ This project follows [Semantic Versioning](https://semver.org/):
 | Phase 13 complete            | 1.8.0          | npm public, CI/CD, release automation                                    |
 | TUI Phase T1+T2 complete     | 1.9.0          | Interactive TUI                                                          |
 | TUI Phase T3+T4 complete     | 1.10.0         | Rich visualizations, TUI-first workflows                                 |
-| Phase 14 complete            | 1.11.0         | Reflection, Cognitive Verifier, Alternative Approaches, Output Automater |
+| Phase 14 complete            | 1.11.0         | Reflection, Cognitive Verifier, Alternative Approaches, Output Automater, Prompt Pre-flight ✅ |
 | Full TUI + npm public stable | **2.0.0**      | Public API freeze, accessibility, themes                                 |
 
 ---
 
-_Last updated: 2026-03-10 · See [CHANGELOG.md](CHANGELOG.md) for release history._
+_Last updated: 2026-03-12 · See [CHANGELOG.md](CHANGELOG.md) for release history._

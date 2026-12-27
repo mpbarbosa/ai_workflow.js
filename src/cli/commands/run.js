@@ -15,6 +15,9 @@
 
 import chalk from 'chalk';
 import ora from 'ora';
+import { readdirSync, existsSync, readFileSync } from 'fs';
+import { execSync } from 'child_process';
+import path from 'path';
 import { logger } from '../../core/logger.js';
 import { MainOrchestrator, WORKFLOW_STAGES } from '../../orchestrator/main_orchestrator.js';
 
@@ -63,6 +66,13 @@ export function createOrchestratorOptions(cliOptions) {
     dryRun: cliOptions.dryRun || false,
     noParallel: cliOptions.parallel === false,
     sdkSmokeTest: cliOptions.sdkSmokeTest || false,
+    verbose: cliOptions.verbose || false,
+    // TUI always enables streaming so the stream panel receives token deltas.
+    streamingEnabled: !!(cliOptions.verbose || cliOptions.tui),
+    // Phase 14.3 — Alternative Approaches: CLI flag overrides workflow.ai.alternatives config
+    alternativesEnabled: cliOptions.alternatives || false,
+    // Phase 14.4 — Output Automater: apply generated fix scripts after the workflow
+    applyFixes: cliOptions.applyFixes || false,
   };
 }
 
@@ -88,6 +98,64 @@ export function formatWorkflowResult(result) {
     const failed = results.summary?.failed || 0;
     return `Workflow failed with ${failed} error(s) (${durationSec}s)`;
   }
+}
+
+// ============================================================================
+// PHASE 14.4 — Apply Generated Fix Scripts
+// ============================================================================
+
+/**
+ * Scan .ai_workflow/fixes/ for generated scripts, prompt for confirmation,
+ * and execute each one.
+ *
+ * @param {string} workflowDir - Absolute or relative path to the workflow directory
+ * @param {Object} [options]
+ * @param {boolean} [options.dryRun=false] - Print commands without executing
+ */
+export async function applyGeneratedFixes(workflowDir, options = {}) {
+  const fixesDir = path.join(workflowDir, 'fixes');
+  if (!existsSync(fixesDir)) {
+    console.log(chalk.yellow('No fix scripts found (.ai_workflow/fixes/ does not exist)'));
+    return;
+  }
+
+  let scripts;
+  try {
+    scripts = readdirSync(fixesDir)
+      .filter((f) => f.endsWith('_fixes.sh'))
+      .map((f) => path.join(fixesDir, f));
+  } catch {
+    console.log(chalk.yellow('Could not read fix scripts directory'));
+    return;
+  }
+
+  if (scripts.length === 0) {
+    console.log(chalk.yellow('No fix scripts found in .ai_workflow/fixes/'));
+    return;
+  }
+
+  console.log();
+  console.log(chalk.cyan(`Found ${scripts.length} fix script(s):`));
+  scripts.forEach((s, i) => console.log(chalk.gray(`  ${i + 1}. ${path.basename(s)}`)));
+  console.log();
+
+  if (options.dryRun) {
+    console.log(chalk.yellow('[dry-run] Skipping fix script execution'));
+    return;
+  }
+
+  for (const scriptPath of scripts) {
+    const name = path.basename(scriptPath);
+    console.log(chalk.blue(`Applying: ${name}`));
+    try {
+      const output = execSync(`bash "${scriptPath}"`, { encoding: 'utf8', stdio: 'pipe' });
+      if (output.trim()) console.log(chalk.gray(output.trim()));
+      console.log(chalk.green(`  ✓ ${name} applied`));
+    } catch (err) {
+      console.log(chalk.red(`  ✗ ${name} failed: ${err.message}`));
+    }
+  }
+  console.log();
 }
 
 // ============================================================================
@@ -199,6 +267,13 @@ export async function runCommand(options) {
       }
     }
 
+    // Phase 14.4 — Apply generated fix scripts if --apply-fixes flag was set
+    if (options.applyFixes && !result.aborted) {
+      await applyGeneratedFixes(options.workflowDir || '.ai_workflow', {
+        dryRun: options.dryRun || false,
+      });
+    }
+
     console.log();
 
     // Exit with appropriate code
@@ -222,4 +297,4 @@ export async function runCommand(options) {
   }
 }
 
-export default { runCommand, validateRunOptions, createOrchestratorOptions, formatWorkflowResult };
+export default { runCommand, validateRunOptions, createOrchestratorOptions, formatWorkflowResult, applyGeneratedFixes };

@@ -126,6 +126,8 @@ export function createProgram() {
     .option('--no-parallel', 'Disable parallel step execution')
     .option('--sdk-smoke-test', 'Run a Copilot API smoke test before starting the workflow', false)
     .option('--tui', 'Display interactive TUI dashboard', false)
+    .option('--alternatives', 'Enable Alternative Approaches (Phase 14.3): each AI recommendation includes multiple options with trade-offs', false)
+    .option('--apply-fixes', 'After the workflow, execute generated fix scripts from .ai_workflow/fixes/', false)
     .action((options) => {
       const globalOpts = program.opts();
       runCommand({ ...options, ...globalOpts });
@@ -140,6 +142,7 @@ export function createProgram() {
     .option('--workflow-dir <path>', 'Workflow directory', '.ai_workflow')
     .option('--project-root <path>', 'Project root directory')
     .option('--tui', 'Display interactive TUI dashboard', false)
+    .option('--alternatives', 'Enable Alternative Approaches (Phase 14.3)', false)
     .action(async (checkpointId, options) => {
       const globalOpts = program.opts();
       await resumeCommand(checkpointId, { ...globalOpts, ...options });
